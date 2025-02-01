@@ -66,7 +66,8 @@ int main(int argc, char const *argv[]) {
   }
 
   fhicl::ParameterSet in_ps;
-  fhicl::make_ParameterSet(cliopts::fclname, in_ps);
+  cet::filepath_maker m;
+  fhicl::make_ParameterSet(cliopts::fclname, m, in_ps);
 
   std::vector<std::unique_ptr<nusyst::IGENIESystProvider_tool>> tools =
       systtools::ConfigureISystProvidersFromToolConfig<

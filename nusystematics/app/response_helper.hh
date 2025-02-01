@@ -72,7 +72,8 @@ public:
     config_file = fhicl_config_filename;
 
     fhicl::ParameterSet ps;
-    fhicl::make_ParameterSet(config_file, ps);
+    cet::filepath_maker m;
+    fhicl::make_ParameterSet(config_file, m, ps);
     LoadProvidersAndHeaders(ps.get<fhicl::ParameterSet>(
         "generated_systematic_provider_configuration"));
 
