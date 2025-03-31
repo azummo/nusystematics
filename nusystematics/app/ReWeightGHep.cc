@@ -29,35 +29,35 @@ int main(int argc, char const *argv[]) {
   if ((argc == 2) &&
       ((std::string("--help") == argv[1]) || (std::string("-?") == argv[1]))) {
     std::cout << "[USAGE]: " << argv[0]
-              << " <syst configuration fhicl> <GHEP file> [NMax] [Verbose = "
+              << " <syst configuration fhicl> <GHEP file> <output file> [NMax] [Verbose = "
                  "true/false]"
               << std::endl;
     return 0;
   }
 
-  if (argc < 3) {
-    std::cout << "[ERROR]: Expected to be passed 2 parameters." << std::endl;
+  if (argc < 4) {
+    std::cout << "[ERROR]: Expected to be passed 3 parameters." << std::endl;
     std::cout << "[USAGE]: " << argv[0]
-              << " <syst configuration fhicl> <GHEP file> [NMax] [Verbose = "
+              << " <syst configuration fhicl> <GHEP file> <output file> [NMax] [Verbose = "
                  "true/false]"
               << std::endl;
     return 1;
   }
 
   size_t NMax = std::numeric_limits<size_t>::max();
-  if (argc >= 4) {
-    NMax = (size_t) atoi(argv[3]);
+  if (argc >= 5) {
+    NMax = (size_t) atoi(argv[4]);
   }
 
   size_t verbose = false;
-  if (argc >= 5) {
-    verbose = (bool) atoi(argv[4]);
+  if (argc >= 6) {
+    verbose = (bool) atoi(argv[5]);
   }
 
   size_t NStart = 0;
-  if (argc >= 6) {
-    std::cout << "Setting NStart = " << atoi(argv[5]) << std::endl;
-    NStart = (size_t) atoi(argv[5]);
+  if (argc >= 7) {
+    std::cout << "Setting NStart = " << atoi(argv[6]) << std::endl;
+    NStart = (size_t) atoi(argv[6]);
   }
 
   response_helper nrh(argv[1]);
@@ -72,9 +72,9 @@ int main(int argc, char const *argv[]) {
   }
 
   // Set up the output file and tree
-  TFile *output = TFile::Open("output.root", "RECREATE");
+  TFile *output = TFile::Open(argv[3], "RECREATE");
   if (!output || !output->IsOpen()) {
-    std::cout << "[ERROR]: Failed to create output.root for writing." << std::endl;
+    std::cout << "[ERROR]: Failed to create " << argv[3] << " for writing." << std::endl;
     return 2;
   }
 
