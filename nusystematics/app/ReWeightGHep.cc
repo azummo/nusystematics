@@ -190,7 +190,7 @@ int main(int argc, char const *argv[]) {
     }
 
     // Get the event responses
-    event_unit_response_t resp = nrh.GetEventResponses(*GenieGHep);
+    event_unit_response_w_cv_t resp = nrh.GetEventVariationAndCVResponse(*GenieGHep);
     if (verbose) {
 /*
       std::cout << "[INFO]: Response =  " << std::endl
@@ -199,11 +199,13 @@ int main(int argc, char const *argv[]) {
       for (auto resp_i : resp) {
         SystParamHeader header = nrh.GetHeader(resp_i.pid);
         nshifts[header.prettyName] = resp_i.responses.size();
-        if (header.responses.empty()) {
+/*        if (header.responses.empty()) {
           cvwgt[header.prettyName] = 1;
         } else {
           cvwgt[header.prettyName] = header.responses[0];
         }
+*/
+        cvwgt[header.prettyName] = resp_i.CV_response;
         wgt[header.prettyName].clear();
         for (auto r : resp_i.responses) {
           wgt[header.prettyName].push_back(r);
@@ -215,7 +217,7 @@ int main(int argc, char const *argv[]) {
       }
       output_tree->Fill();
     }
-    EventResponse er = { resp };
+//    EventResponse er = { resp };
   }
   output_tree->Write();
   output->Close();
