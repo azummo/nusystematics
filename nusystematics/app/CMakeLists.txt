@@ -18,7 +18,8 @@ SET(SYSTTOOLS_LIBS
 
 SET(SYSTTOOLS_APPS
   GenerateSystProviderConfigNuSyst
-  ReWeightGHep)
+  ReWeightGHep
+  makeCAF)
 
 foreach(APPNAME ${SYSTTOOLS_APPS})
   cet_make_exec(${APPNAME}
