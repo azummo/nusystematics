@@ -8,7 +8,7 @@
 class CAF {
 
 public:
-  CAF( std::string filename, bool isGas = false );
+  CAF( std::string filename, bool isGas = false, bool saveGenie = false );
   ~CAF();
   void fill();
   void fillPOT();
@@ -24,12 +24,13 @@ public:
   // event accounting
   int run, subrun, event;
   // Truth information
-  int isCC, neutrinoPDG, neutrinoPDGunosc, mode, LepPDG; 
+  int isCC, neutrinoPDG, neutrinoPDGunosc, mode, LepPDG;
   double Ev, Q2, W, X, Y, NuMomX, NuMomY, NuMomZ, LepMomX, LepMomY, LepMomZ, LepE, LepNuAngle;
   // True particle counts
   int nP, nN, nipip, nipim, nipi0, nikp, nikm, nik0, niem, niother, nNucleus, nUNKNOWN;
   double eP, eN, ePip, ePim, ePi0, eOther;
   double eRecoP, eRecoN, eRecoPip, eRecoPim, eRecoPi0, eRecoOther;
+  double eDepP, eDepN, eDepPip, eDepPim, eDepPi0, eDepOther;
 
   // vertex -- smear it?
   double vtx_x, vtx_y, vtx_z;
@@ -43,6 +44,11 @@ public:
   std::string * muon_endVolName;
   double Ehad_veto;
   double pileup_energy;
+
+  // FD reco information, in the format of the DUNE TDR FD CAFs
+  double cvnnue, cvnnumu;
+  double Ev_reco_nue, Ev_reco_numu;
+  double RecoLepEnNue, RecoHadEnNue, RecoLepEnNumu, RecoHadEnNumu;
 
   // Gas TPC variables
   int gastpc_pi_min_mult, gastpc_pi_pl_mult;
@@ -71,8 +77,7 @@ public:
   TFile * cafFile;
   TTree * cafMVA;
   TTree * cafPOT;
-  TTree * genie;
+  TTree * genie; // only created when saveGenie is true
 };
 
 #endif
-

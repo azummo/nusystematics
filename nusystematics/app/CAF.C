@@ -3,15 +3,19 @@
 
 #include "CAF.h"
 
-CAF::CAF( std::string filename, bool isGas )
+CAF::CAF( std::string filename, bool isGas, bool saveGenie )
 {
   cafFile = new TFile( filename.c_str(), "RECREATE" );
   cafMVA = new TTree( "caf", "caf" );
   cafPOT = new TTree( "meta", "meta" );
-  genie = new TTree( "genieEvt", "genieEvt" );
+  // The GENIE record copy is large and CAFAna never reads it
+  genie = ( saveGenie ? new TTree( "genieEvt", "genieEvt" ) : NULL );
 
   // initialize the GENIE record
   mcrec = NULL;
+
+  // only the parameter ids registered with addRWbranch are weights
+  for( int i = 0; i < 100; ++i ) iswgt[i] = false;
 
   // initialize geometric efficiency throw results
   geoEffThrowResults = new std::vector< std::vector < std::vector < uint64_t > > >();
@@ -69,6 +73,22 @@ CAF::CAF( std::string filename, bool isGas )
   cafMVA->Branch("eRecoPim",      &eRecoPim,       "eRecoPim/D");
   cafMVA->Branch("eRecoPi0",      &eRecoPi0,       "eRecoPi0/D");
   cafMVA->Branch("eRecoOther",    &eRecoOther,     "eRecoOther/D");
+  cafMVA->Branch("eDepP",         &eDepP,          "eDepP/D");
+  cafMVA->Branch("eDepN",         &eDepN,          "eDepN/D");
+  cafMVA->Branch("eDepPip",       &eDepPip,        "eDepPip/D");
+  cafMVA->Branch("eDepPim",       &eDepPim,        "eDepPim/D");
+  cafMVA->Branch("eDepPi0",       &eDepPi0,        "eDepPi0/D");
+  cafMVA->Branch("eDepOther",     &eDepOther,      "eDepOther/D");
+
+  // FD reco block read by the DUNE TDR CAFAna (types must match StandardRecord/SRDune.h)
+  cafMVA->Branch( "cvnnue", &cvnnue, "cvnnue/D" );
+  cafMVA->Branch( "cvnnumu", &cvnnumu, "cvnnumu/D" );
+  cafMVA->Branch( "Ev_reco_nue", &Ev_reco_nue, "Ev_reco_nue/D" );
+  cafMVA->Branch( "Ev_reco_numu", &Ev_reco_numu, "Ev_reco_numu/D" );
+  cafMVA->Branch( "RecoLepEnNue", &RecoLepEnNue, "RecoLepEnNue/D" );
+  cafMVA->Branch( "RecoHadEnNue", &RecoHadEnNue, "RecoHadEnNue/D" );
+  cafMVA->Branch( "RecoLepEnNumu", &RecoLepEnNumu, "RecoLepEnNumu/D" );
+  cafMVA->Branch( "RecoHadEnNumu", &RecoHadEnNumu, "RecoHadEnNumu/D" );
 
   cafMVA->Branch( "det_x", &det_x, "det_x/D" );
   cafMVA->Branch( "vtx_x", &vtx_x, "vtx_x/D" );
@@ -105,7 +125,7 @@ CAF::CAF( std::string filename, bool isGas )
 
   cafMVA->Branch("geoEffThrowResults", &geoEffThrowResults);
 
-  genie->Branch( "genie_record", &mcrec );
+  if( genie ) genie->Branch( "genie_record", &mcrec );
 
   cafPOT->Branch( "pot", &pot, "pot/D" );
   cafPOT->Branch( "run", &meta_run, "run/I" );
@@ -118,7 +138,7 @@ CAF::~CAF() {}
 void CAF::fill()
 {
   cafMVA->Fill();
-  genie->Fill();
+  if( genie ) genie->Fill();
 }
 
 void CAF::Print()
@@ -139,7 +159,7 @@ void CAF::write()
   cafFile->cd();
   cafMVA->Write();
   cafPOT->Write();
-  genie->Write();
+  if( genie ) genie->Write();
   cafFile->Close();
 }
 
@@ -164,6 +184,11 @@ void CAF::setToBS()
   nP = 0; nN = 0; nipip = 0; nipim = 0; nipi0 = 0; nikp = 0; nikm = 0; nik0 = 0; niem = 0; niother = 0; nNucleus = 0; nUNKNOWN = 0;
   eP = 0.; eN = 0.; ePip = 0.; ePim = 0.; ePi0 = 0.; eOther = 0.;
   eRecoP = 0.; eRecoN = 0.; eRecoPip = 0.; eRecoPim = 0.; eRecoPi0 = 0.; eRecoOther = 0.;
+  eDepP = 0.; eDepN = 0.; eDepPip = 0.; eDepPim = 0.; eDepPi0 = 0.; eDepOther = 0.;
+  // -4 is the value the TDR FD CAFs use for events without a CVN result (fails both selections)
+  cvnnue = -4.; cvnnumu = -4.;
+  Ev_reco_nue = 0.; Ev_reco_numu = 0.;
+  RecoLepEnNue = 0.; RecoHadEnNue = 0.; RecoLepEnNumu = 0.; RecoHadEnNumu = 0.;
   vtx_x = -9999.; vtx_y = -9999.; vtx_z = -9999.;
   det_x = -9999.;
   Ev_reco = 0.; Elep_reco = 0.; theta_reco = 0.;

@@ -27,6 +27,9 @@ foreach(APPNAME ${SYSTTOOLS_APPS})
   LIBRARIES
     ${SYSTTOOLS_LIBS}
     ${NUSYST_LIBS}
+    ${GENIE_LIB_LIST}
+    ${LOG4CPP}
+    ${XML2}
     ${FHICLCPP}
     art_Utilities
     cetlib
