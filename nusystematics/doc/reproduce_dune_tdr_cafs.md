@@ -72,7 +72,9 @@ jobs, give each job its own `--seed` and run number `-r`, e.g.
   νμ/ν̄μ pass the νμ selection, NC and ντ pass neither, and the reco energies are the true ones.
 - `--reco library --response fd_response_v4.root`: each event takes the reco of a random TDR v4
   FD CAF event from the same (horn, interacting flavour, CC/NC, GENIE mode group, Ev bin, y bin).
-  The CVN scores are copied, and the reco energies are scaled by Ev / Ev_library. Make the
+  The CVN scores are copied, and the reco energies are scaled by Ev / Ev_library. Ev_reco_nue and
+  Ev_reco_numu are taken from the library event itself, not rebuilt from RecoLep + RecoHad: in the
+  TDR CAFs about 0.6% of selected νμ events have both parts 0 but a valid Ev_reco_numu. Make the
   library with lblpwgtools `analysis/make_fd_response.C` (TDR tree):
 
       root -l -b -q 'make_fd_response.C+("'$IN'","fd_response_v4.root")'

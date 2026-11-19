@@ -96,6 +96,7 @@ inline long CellKey(int isFHC, int flav, int isCC, int mgroup, int ebin, int ybi
 struct Entry {
   float Ev, LepE, cvnnue, cvnnumu;
   float RecoLepEnNue, RecoHadEnNue, RecoLepEnNumu, RecoHadEnNumu;
+  float Ev_reco_nue, Ev_reco_numu;
   float sumE, sumEReco, sumEDep;
 };
 
@@ -185,6 +186,16 @@ private:
     t->SetBranchAddress("RecoHadEnNue", &e.RecoHadEnNue);
     t->SetBranchAddress("RecoLepEnNumu", &e.RecoLepEnNumu);
     t->SetBranchAddress("RecoHadEnNumu", &e.RecoHadEnNumu);
+    // In the TDR CAFs Ev_reco_* is not always RecoLep + RecoHad (both parts can be 0 with a valid
+    // Ev_reco), so it must come from the library itself. Libraries made before this was added
+    // would give Ev_reco = 0 for those events, so refuse them.
+    if (!t->GetBranch("Ev_reco_nue") || !t->GetBranch("Ev_reco_numu")) {
+      std::printf("[ERROR]: %s has no Ev_reco_nue/Ev_reco_numu branches; rebuild it with the "
+                  "current make_fd_response.C\n", fname.c_str());
+      std::exit(1);
+    }
+    t->SetBranchAddress("Ev_reco_nue", &e.Ev_reco_nue);
+    t->SetBranchAddress("Ev_reco_numu", &e.Ev_reco_numu);
     t->SetBranchAddress("sumE", &e.sumE);
     t->SetBranchAddress("sumEReco", &e.sumEReco);
     t->SetBranchAddress("sumEDep", &e.sumEDep);
@@ -260,8 +271,8 @@ private:
     caf.RecoHadEnNue = f * e.RecoHadEnNue;
     caf.RecoLepEnNumu = f * e.RecoLepEnNumu;
     caf.RecoHadEnNumu = f * e.RecoHadEnNumu;
-    caf.Ev_reco_nue = caf.RecoLepEnNue + caf.RecoHadEnNue;
-    caf.Ev_reco_numu = caf.RecoLepEnNumu + caf.RecoHadEnNumu;
+    caf.Ev_reco_nue = f * e.Ev_reco_nue;
+    caf.Ev_reco_numu = f * e.Ev_reco_numu;
 
     // per-particle reco/deposited energies: the library event's totals (scaled by f), shared
     // over this event's particles in proportion to their true energies
